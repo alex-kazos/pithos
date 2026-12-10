@@ -134,6 +134,14 @@ describe('toNumericId', () => {
     expect(toNumericId(uuid)).not.toBe(toNumericId('another-id'));
     expect(toNumericId('99999999999999999999')).toBe(toNumericId('99999999999999999999'));
   });
+
+  it('gives the same raw id a different value in each store when scoped', () => {
+    expect(toNumericId(1, 'db-a-5432-shop')).not.toBe(toNumericId(1, 'db-b-3306-shop'));
+    expect(toNumericId(1, 'db-a-5432-shop')).toBe(toNumericId('1', 'db-a-5432-shop'));
+    expect(toNumericId(1, 'db-a-5432-shop')).toBe(toNumericId('001', 'db-a-5432-shop'));
+    expect(toNumericId('abc', 'db-a-5432-shop')).not.toBe(toNumericId('abc'));
+    expect(Number.isSafeInteger(toNumericId(1, 'db-a-5432-shop'))).toBe(true);
+  });
 });
 
 describe('mapProducts', () => {
@@ -188,6 +196,19 @@ describe('mapOrders', () => {
       rows: [{ order_id: 'A-1', created_at: '2026-03-01', product_id: 1, quantity: 1, price: 5, total_price: '7.99' }],
     });
     expect(order.total_price).toBe('7.99');
+  });
+
+  it("keeps two stores' products and sales apart in a combined view", () => {
+    const productRows = { columns: ['id', 'title', 'inventory_quantity'], rows: [{ id: 1, title: 'Item', inventory_quantity: 1 }] };
+    const orderRows = { columns, rows: [{ order_id: 1, created_at: '2026-03-01', product_id: 1, quantity: 1 }] };
+    const [productA] = mapProducts(productRows, 'store-a');
+    const [productB] = mapProducts(productRows, 'store-b');
+    const [orderA] = mapOrders(orderRows, 'store-a');
+    const [orderB] = mapOrders(orderRows, 'store-b');
+    expect(productA.id).not.toBe(productB.id);
+    expect(orderA.id).not.toBe(orderB.id);
+    expect(orderA.line_items[0].product_id).toBe(productA.id);
+    expect(orderB.line_items[0].product_id).toBe(productB.id);
   });
 
   it('rejects rows without a usable date', () => {

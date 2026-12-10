@@ -13,6 +13,7 @@ import {
   fetchProducts,
   parseDatabaseInput,
   runReadOnlyQuery,
+  storeIdForDatabase,
   toNumericId,
   type DatabaseCredentials,
 } from './customDatabase';
@@ -79,12 +80,13 @@ for (const engine of ENGINES) {
       const products = await fetchProducts(credentials);
       expect(products).toHaveLength(2);
       const mug = products.find(p => p.title === 'Mug')!;
-      expect(mug.id).toBe(toNumericId(BIG_ID));
+      const scope = storeIdForDatabase(credentials);
+      expect(mug.id).toBe(toNumericId(BIG_ID, scope));
       expect(mug.variants[0]).toMatchObject({ sku: 'MUG-1', price: '9.5', inventory_quantity: 12 });
 
       const orders = await fetchOrders(credentials);
       const a1 = orders.find(o => o.line_items.length === 2)!;
-      expect(a1).toMatchObject({ id: toNumericId('A-1'), created_at: '2026-03-01T10:00:00.000Z', total_price: '39' });
+      expect(a1).toMatchObject({ id: toNumericId('A-1', scope), created_at: '2026-03-01T10:00:00.000Z', total_price: '39' });
       // Sales line up with the product they belong to.
       expect(a1.line_items.map(item => item.product_id)).toContain(mug.id);
     });

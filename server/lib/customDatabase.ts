@@ -545,18 +545,26 @@ function hash53(value: string): number {
 }
 
 /**
- * The dashboard keys products by numeric id. Integer ids pass through;
- * anything else (UUIDs, codes) becomes a stable hash, applied identically to
- * products.id and order lines' product_id so they still match up.
+ * The dashboard keys products by numeric id. Without a scope, integer ids
+ * pass through and anything else (UUIDs, codes) becomes a stable hash.
+ *
+ * With a scope (the store id) every id is hashed together with it. Two
+ * databases both numbering their products 1, 2, 3... would otherwise share
+ * ids, and a combined view would credit one store's sales to the other's
+ * products. The same scope is applied to products.id and order lines'
+ * product_id, so they still match up within a store.
  */
-export function toNumericId(value: unknown): number {
-  if (typeof value === 'number' && Number.isSafeInteger(value)) return value;
+export function toNumericId(value: unknown, scope?: string): number {
   const raw = value instanceof Date ? value.toISOString() : String(value ?? '').trim();
+  let key = raw;
   if (/^-?\d+$/.test(raw)) {
     const n = Number(raw);
-    if (Number.isSafeInteger(n)) return n;
+    if (Number.isSafeInteger(n)) {
+      if (scope === undefined) return n;
+      key = String(n); // 42, '42' and '042' are the same id
+    }
   }
-  return hash53(raw);
+  return hash53(scope === undefined ? key : `${scope}\u0000${key}`);
 }
 
 function toNumber(value: unknown): number {
@@ -577,10 +585,11 @@ function toIsoDate(value: unknown): string {
 
 const asText = (value: unknown) => (value === null || value === undefined ? '' : String(value));
 
-export function mapProducts({ columns, rows }: QueryRows): AdaptedProduct[] {
+/** `scope` keeps ids unique per store - pass the store id (see toNumericId). */
+export function mapProducts({ columns, rows }: QueryRows, scope?: string): AdaptedProduct[] {
   assertColumns('products', columns, PRODUCT_COLUMNS.required);
   return rows.map(row => {
-    const id = toNumericId(row.id);
+    const id = toNumericId(row.id, scope);
     return {
       id,
       title: asText(row.title) || 'Untitled product',
@@ -599,7 +608,7 @@ export function mapProducts({ columns, rows }: QueryRows): AdaptedProduct[] {
   });
 }
 
-export function mapOrders({ columns, rows }: QueryRows): AdaptedOrder[] {
+export function mapOrders({ columns, rows }: QueryRows, scope?: string): AdaptedOrder[] {
   assertColumns('orders', columns, ORDER_COLUMNS.required);
 
   const orders = new Map<string, AdaptedOrder & { declaredTotal: string | null }>();
@@ -614,7 +623,7 @@ export function mapOrders({ columns, rows }: QueryRows): AdaptedOrder[] {
     if (!order) {
       const declared = row.total_price;
       order = {
-        id: toNumericId(row.order_id),
+        id: toNumericId(row.order_id, scope),
         created_at: createdAt,
         total_price: '0',
         declaredTotal: declared === null || declared === undefined || declared === '' ? null : toPrice(declared),
@@ -625,9 +634,9 @@ export function mapOrders({ columns, rows }: QueryRows): AdaptedOrder[] {
 
     order.line_items.push({
       id: row.line_item_id !== undefined && row.line_item_id !== null
-        ? toNumericId(row.line_item_id)
-        : hash53(`${key}:${order.line_items.length}`),
-      product_id: toNumericId(row.product_id),
+        ? toNumericId(row.line_item_id, scope)
+        : toNumericId(`${key}:${order.line_items.length}`, scope),
+      product_id: toNumericId(row.product_id, scope),
       quantity: Math.trunc(toNumber(row.quantity)),
       price: toPrice(row.price),
     });
@@ -642,11 +651,11 @@ export function mapOrders({ columns, rows }: QueryRows): AdaptedOrder[] {
 }
 
 export async function fetchProducts(credentials: DatabaseCredentials, limit?: number): Promise<AdaptedProduct[]> {
-  return mapProducts(await runReadOnlyQuery(credentials, credentials.productsQuery, limit));
+  return mapProducts(await runReadOnlyQuery(credentials, credentials.productsQuery, limit), storeIdForDatabase(credentials));
 }
 
 export async function fetchOrders(credentials: DatabaseCredentials, limit?: number): Promise<AdaptedOrder[]> {
-  return mapOrders(await runReadOnlyQuery(credentials, credentials.ordersQuery, limit));
+  return mapOrders(await runReadOnlyQuery(credentials, credentials.ordersQuery, limit), storeIdForDatabase(credentials));
 }
 
 /** Proves the connection and both queries work (and have the right columns) before anything is saved. */
