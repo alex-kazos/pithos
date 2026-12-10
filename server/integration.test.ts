@@ -10,6 +10,7 @@
  * Every table in that database is dropped first.
  */
 import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
+import { randomBytes } from 'node:crypto';
 import type { Hono } from 'hono';
 
 const TEST_DATABASE_URL = process.env.TEST_DATABASE_URL;
@@ -148,7 +149,18 @@ describe.skipIf(!TEST_DATABASE_URL)('server against a real Postgres', () => {
         ('A-2', now() - interval '1 day', 'MUG', 1, 9.50);
     `);
 
+    // Connect as a dedicated read-only user, the way the README tells
+    // merchants to. Its random password can't collide with anything else in
+    // the response (the CI password "pithos" is also part of the database
+    // name), so the "never returns the password" checks below are meaningful.
+    const role = `pithos_ro_${randomBytes(4).toString('hex')}`;
+    const rolePassword = randomBytes(16).toString('hex');
+    await query(`CREATE ROLE ${role} LOGIN PASSWORD '${rolePassword}'`);
+    await query(`GRANT USAGE ON SCHEMA public TO ${role}; GRANT SELECT ON byo_products, byo_order_lines TO ${role}`);
+
     const source = new URL(TEST_DATABASE_URL!);
+    source.username = role;
+    source.password = rolePassword;
     source.searchParams.set('sslmode', 'disable');
     const carol = await signUp('carol@example.com');
 
@@ -179,12 +191,11 @@ describe.skipIf(!TEST_DATABASE_URL)('server against a real Postgres', () => {
     const { store } = await connect.json();
     expect(store).toMatchObject({ platform: 'database', label: 'Warehouse DB', isActive: true });
 
-    const password = decodeURIComponent(source.password);
     const listed = await (await call(carol, '/api/stores')).text();
-    expect(listed).not.toContain(password);
+    expect(listed).not.toContain(rolePassword);
     const config = await (await call(carol, '/api/database/config', { headers: { 'x-store-id': store.id } })).json();
-    expect(config.config).toMatchObject({ user: decodeURIComponent(source.username) });
-    expect(JSON.stringify(config)).not.toContain(password);
+    expect(config.config).toMatchObject({ user: role });
+    expect(JSON.stringify(config)).not.toContain(rolePassword);
 
     const products = await (await call(carol, '/api/database/products', { headers: { 'x-store-id': store.id } })).json();
     expect(products).toHaveLength(2);
@@ -203,5 +214,7 @@ describe.skipIf(!TEST_DATABASE_URL)('server against a real Postgres', () => {
     expect((await call(dave, '/api/database/products', { headers: { 'x-store-id': store.id } })).status).toBe(404);
 
     delete process.env.ALLOW_PRIVATE_DATABASE_HOSTS;
+    // Roles outlive the schema reset in beforeAll, so remove this one.
+    await query(`DROP OWNED BY ${role}; DROP ROLE ${role}`);
   });
 });
