@@ -1,27 +1,7 @@
-import React, { createContext, useContext, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { authClient } from '../lib/authClient';
-
-/** The signed-in user, as the rest of the app sees them. */
-export interface AppUser {
-  uid: string;
-  email: string | null;
-  displayName: string | null;
-}
-
-interface AuthContextType {
-  user: AppUser | null;
-  loading: boolean;
-  signIn: (email: string, password: string) => Promise<void>;
-  signUp: (email: string, password: string, displayName?: string) => Promise<void>;
-  signInWithGoogle: () => Promise<void>;
-  signOut: () => Promise<void>;
-  updateProfile: (displayName: string) => Promise<void>;
-  updateEmail: (newEmail: string) => Promise<void>;
-  changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
-}
-
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
+import { AuthContext, type AppUser, type AuthContextType } from './useAuth';
 
 /** Better Auth returns `{ error }` instead of throwing - turn that into a thrown Error. */
 function throwIfError(result: { error?: { message?: string; status?: number } | null }, fallback: string): void {
@@ -98,12 +78,4 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
-}
-
-export function useAuth() {
-  const context = useContext(AuthContext);
-  if (context === undefined) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
-  return context;
 }

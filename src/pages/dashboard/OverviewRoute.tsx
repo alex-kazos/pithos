@@ -3,7 +3,7 @@ import { Link, useOutletContext } from 'react-router-dom';
 import { OverviewPage } from '../../components/dashboard/overview/OverviewPage';
 import { ProductsTableWidget } from '../../components/dashboard/overview/ProductsTableWidget';
 import { computeInventoryMetrics, computeInventoryKpis, InventoryBand, InventoryRow } from '../../utils/inventoryMetrics';
-import { useAIAssistant } from '../../contexts/AIAssistantContext';
+import { useAIAssistant } from '../../contexts/useAIAssistant';
 import { useUserPreferences } from '../../hooks/useUserPreferences';
 import type { DashboardOutletContext } from '../../components/dashboard/DashboardShell';
 

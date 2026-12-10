@@ -11,7 +11,7 @@ export interface DashboardProduct {
     sku?: string;
     inventory_quantity?: number;
     price?: string;
-    compare_at_price?: string;
+    compare_at_price?: string | null;
   }>;
   created_at?: string;
   updated_at?: string;
@@ -41,6 +41,24 @@ export interface DashboardOrder {
   };
   financial_status?: string;
   fulfillment_status?: string;
+}
+
+/**
+ * The order fields the AI assistant and query analyzer read. Both
+ * DashboardOrder and the raw ShopifyOrder from the store fetch fit it, so
+ * callers can pass either without converting.
+ */
+export interface AssistantOrder {
+  id: string | number;
+  order_number?: number;
+  created_at: string;
+  total_price: string;
+  line_items?: Array<{
+    product_id?: string | number;
+    quantity: number;
+    price?: string;
+  }>;
+  financial_status?: string;
 }
 
 export interface TransformedProduct {

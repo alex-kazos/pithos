@@ -30,7 +30,7 @@ export async function onRequest(context: { request: Request }) {
     );
   }
 
-  const body = await request.json().catch(() => ({} as any));
+  const body: { shop?: unknown; onboarding?: unknown } = await request.json().catch(() => ({}));
   const shop = typeof body.shop === 'string' ? normalizeShopDomain(body.shop) : null;
   if (!shop) {
     return jsonResponse({ error: 'Enter a valid Shopify store domain, e.g. your-store.myshopify.com' }, 400);

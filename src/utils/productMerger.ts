@@ -12,10 +12,10 @@ export interface MergedProduct {
   product_type: string;
   variants: Array<{
     id: number | string;
-    sku: string;
-    inventory_quantity: number;
+    sku?: string;
+    inventory_quantity?: number;
     price?: string;
-    compare_at_price?: string;
+    compare_at_price?: string | null;
   }>;
 }
 

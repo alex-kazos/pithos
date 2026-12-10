@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { CheckCircle, XCircle, AlertCircle } from 'lucide-react';
 
 type ToastType = 'success' | 'error' | 'info';

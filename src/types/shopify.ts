@@ -5,9 +5,12 @@ export interface ShopifyProduct {
     id: number;
     inventory_quantity: number;
     price: string;
+    // Shopify sends null when no compare-at price is set.
+    compare_at_price?: string | null;
     sku: string;
   }>;
   product_type?: string;
+  vendor?: string;
   created_at: string;
   updated_at: string;
 }
