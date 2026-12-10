@@ -8,7 +8,7 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { Routes, Route } from 'react-router-dom';
-import { useAuth } from '../contexts/AuthContext';
+import { useAuth } from '../contexts/useAuth';
 import { useStoreData, StoreRef, StorePlatform } from '../hooks/useStoreData';
 import { StoreSetupWizard } from '../components/onboarding/StoreSetupWizard';
 import { FirstSyncScreen } from '../components/onboarding/FirstSyncScreen';

@@ -10,8 +10,8 @@ interface Product {
   product_type: string;
   sku: string;
   variants?: Array<{
-    sku: string;
-    inventory_quantity: number;
+    sku?: string;
+    inventory_quantity?: number;
   }>;
 }
 
@@ -26,6 +26,12 @@ interface Recommendation {
 
 interface RecommendationResponse {
   recommendations: Recommendation[];
+}
+
+/** Body of POST /api/openai/recommendations: the saved recommendations, or an error message. */
+interface RecommendationsProxyResponse {
+  cached?: CachedRecommendations;
+  error?: string;
 }
 
 export interface CachedRecommendations {
@@ -164,7 +170,7 @@ Provide up to 5 actionable recommendations.`;
   ];
 
   // Function to call the backend recommendations proxy, with retry
-  const makeRecommendationsRequest = async (retries = 1): Promise<any> => {
+  const makeRecommendationsRequest = async (retries = 1): Promise<RecommendationsProxyResponse> => {
     try {
       const response = await fetch('/api/openai/recommendations', {
         method: 'POST',
@@ -174,7 +180,7 @@ Provide up to 5 actionable recommendations.`;
         body: JSON.stringify({ messages, storeKey }),
       });
 
-      const data = await response.json();
+      const data: RecommendationsProxyResponse = await response.json();
 
       logger.debug('OpenAI', 'Received response from recommendations proxy', {
         fileName: 'openai.ts',

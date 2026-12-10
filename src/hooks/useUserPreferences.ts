@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useAuth } from '../contexts/AuthContext';
+import { useAuth } from '../contexts/useAuth';
 import { getPreferences, updatePreferences } from '../services/api';
 
 export type ThemePreference = 'dark' | 'light' | 'system';

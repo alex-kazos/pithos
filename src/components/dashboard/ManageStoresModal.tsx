@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Store, ShoppingBag, Database, Trash2, CheckCircle2, Loader2, AlertTriangle, RefreshCw, Plug, Pencil } from 'lucide-react';
-import { useAuth } from '../../contexts/AuthContext';
+import { useAuth } from '../../contexts/useAuth';
 import { useLockBodyScroll } from '../../hooks/useLockBodyScroll';
 import { getStoreDisplayName } from '../../utils/storeDisplay';
 import {

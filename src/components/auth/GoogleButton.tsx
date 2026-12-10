@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { useAuth } from '../../contexts/AuthContext';
+import { useState } from 'react';
+import { useAuth } from '../../contexts/useAuth';
 import { Loader2, AlertCircle } from 'lucide-react';
 
 export function GoogleButton() {

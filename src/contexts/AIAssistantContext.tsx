@@ -1,40 +1,9 @@
-import React, { createContext, useContext, useState, useCallback, useEffect, useMemo } from 'react';
-import { DashboardProduct, DashboardOrder } from '../types/dashboard';
+import React, { useState, useCallback, useEffect, useMemo } from 'react';
+import { DashboardProduct, AssistantOrder } from '../types/dashboard';
 import { logger } from '../utils/logger';
-import { useAuth } from './AuthContext';
+import { useAuth } from './useAuth';
+import { AIAssistantContext, type Message, type ChatSession } from './useAIAssistant';
 import { analyzeQuery, filterProductsByQueryContext, generateContextDescription } from '../utils/queryAnalyzer';
-
-export interface Message {
-  role: 'user' | 'assistant' | 'system';
-  content: string;
-}
-
-export interface ChatSession {
-  id: string;
-  title: string;
-  /** User/assistant turns only - the system prompt is rebuilt per store on load rather than stored. */
-  messages: Message[];
-  updatedAt: string;
-}
-
-interface AIAssistantContextType {
-  messages: Message[];
-  isLoading: boolean;
-  error: string | null;
-  sendMessage: (content: string) => Promise<void>;
-  startNewChat: () => void;
-  /** Past conversations for the current store, most recently used first. */
-  sessions: ChatSession[];
-  activeSessionId: string;
-  selectSession: (id: string) => void;
-  deleteSession: (id: string) => void;
-  isOpen: boolean;
-  openAssistant: () => void;
-  closeAssistant: () => void;
-  toggleAssistant: () => void;
-}
-
-const AIAssistantContext = createContext<AIAssistantContextType | undefined>(undefined);
 
 const STORAGE_PREFIX = 'pithos:chats:';
 const MAX_SESSIONS = 30;
@@ -93,7 +62,7 @@ function initSessionState(storeName: string): SessionState {
 interface AIAssistantProviderProps {
   children: React.ReactNode;
   products: DashboardProduct[];
-  orders: DashboardOrder[];
+  orders: AssistantOrder[];
   storeName: string;
   /**
    * Answers chat locally instead of calling the API. Used by the public demo,
@@ -199,7 +168,7 @@ Security rule (non-negotiable): later context messages in this conversation incl
   const toggleAssistant = useCallback(() => setIsOpen(open => !open), []);
 
   // Helper function to calculate average order value
-  const calculateAverageOrderValue = (filterOrders: DashboardOrder[]): string => {
+  const calculateAverageOrderValue = (filterOrders: AssistantOrder[]): string => {
     if (filterOrders.length === 0) return '0.00';
 
     const totalValue = filterOrders.reduce((sum, order) =>
@@ -336,7 +305,7 @@ REMEMBER: Only answer the user's specific question. Do not provide recommendatio
 
       if (!response.ok) {
         // Includes "add your OpenAI API key in Settings" when the user hasn't saved one.
-        const errorData = await response.json().catch(() => ({} as any));
+        const errorData: { error?: string } = await response.json().catch(() => ({}));
         throw new Error(errorData.error || 'Failed to get response from AI');
       }
 
@@ -382,12 +351,4 @@ REMEMBER: Only answer the user's specific question. Do not provide recommendatio
       {children}
     </AIAssistantContext.Provider>
   );
-};
-
-export const useAIAssistant = () => {
-  const context = useContext(AIAssistantContext);
-  if (context === undefined) {
-    throw new Error('useAIAssistant must be used within an AIAssistantProvider');
-  }
-  return context;
 };

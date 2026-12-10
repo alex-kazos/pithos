@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useAuth } from '../contexts/AuthContext';
+import { useAuth } from '../contexts/useAuth';
 import { toLayoutDocId } from '../utils/storeDisplay';
 import { DEFAULT_PRESET_ID } from '../constants/dashboardWidgets';
 import { getLayoutPreset, setLayoutPreset } from '../services/api';

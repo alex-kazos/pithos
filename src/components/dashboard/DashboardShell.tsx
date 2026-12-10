@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { useAuth } from '../../contexts/AuthContext';
+import { useAuth } from '../../contexts/useAuth';
 import { ROUTES } from '../../constants/routes';
 import { StoreSelector } from './StoreSelector';
 import { ManageStoresModal } from './ManageStoresModal';

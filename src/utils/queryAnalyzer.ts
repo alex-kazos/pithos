@@ -1,5 +1,4 @@
-import { DashboardProduct, DashboardOrder } from '../types/dashboard';
-import { logger } from './logger';
+import { DashboardProduct, AssistantOrder } from '../types/dashboard';
 
 export type QueryType = 
   | 'BEST_SELLING' 
@@ -20,6 +19,25 @@ export interface QueryContext {
   sku?: string;
   productId?: string;
   timeFrame?: 'day' | 'week' | 'month' | 'quarter' | 'year';
+}
+
+/** The product fields filterProductsByQueryContext reads. */
+export interface QueryableProduct {
+  id: string;
+  name: string;
+  sku: string;
+  stock: number;
+  product_type?: string;
+  sales?: number;
+  revenue?: number;
+}
+
+/** Per-product order metrics that filterProductsByQueryContext adds for some query types. */
+export interface ProductOrderInfo {
+  sales: number;
+  revenue: number;
+  orderIds: string[];
+  lastOrderDate: string;
 }
 
 /**
@@ -149,12 +167,12 @@ export function analyzeQuery(query: string): QueryContext {
 /**
  * Filters product data based on the query context
  */
-export function filterProductsByQueryContext(
-  products: DashboardProduct[],
-  orders: DashboardOrder[],
+export function filterProductsByQueryContext<P extends QueryableProduct>(
+  products: P[],
+  orders: AssistantOrder[],
   queryContext: QueryContext
-): DashboardProduct[] {
-  let filteredProducts = [...products];
+): Array<P & Partial<ProductOrderInfo>> {
+  let filteredProducts: Array<P & Partial<ProductOrderInfo>> = [...products];
   
   // Always calculate product sales data from all orders for proper metrics
   const productSales = calculateProductSalesFromOrders(products, orders);
@@ -244,7 +262,10 @@ export function filterProductsByQueryContext(
 /**
  * Generates a human-readable context description for relevant products.
  */
-export function generateContextDescription(context: QueryContext, products: DashboardProduct[]): string {
+export function generateContextDescription(
+  context: QueryContext,
+  products: Array<DashboardProduct & Partial<ProductOrderInfo>>
+): string {
   let description = `You are Pithos, an inventory assistant for Shopify store owners.\n\n`;
   
   // Add query-specific context
@@ -338,10 +359,10 @@ export function generateContextDescription(context: QueryContext, products: Dash
 
 // Function to calculate sales data from orders
 function calculateProductSalesFromOrders(
-  products: DashboardProduct[],
-  orders: DashboardOrder[]
-): Map<string, { sales: number, revenue: number, orderIds: string[], lastOrderDate: string }> {
-  const productMetrics = new Map<string, { sales: number, revenue: number, orderIds: string[], lastOrderDate: string }>();
+  products: QueryableProduct[],
+  orders: AssistantOrder[]
+): Map<string, ProductOrderInfo> {
+  const productMetrics = new Map<string, ProductOrderInfo>();
   
   // Initialize with zeros for all products
   products.forEach(product => {

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useAuth } from '../../contexts/AuthContext';
+import { useAuth } from '../../contexts/useAuth';
 import { useLockBodyScroll } from '../../hooks/useLockBodyScroll';
 import { BookOpen, CheckCircle } from 'lucide-react';
 import { connectShopifyStore, getConfig, startStoreOAuth } from '../../services/api';

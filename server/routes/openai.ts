@@ -31,7 +31,7 @@ function isValidMessages(value: unknown): value is ChatMessage[] {
     Array.isArray(value) &&
     value.length > 0 &&
     value.every(
-      m => m && typeof m === 'object' && typeof (m as any).role === 'string' && typeof (m as any).content === 'string'
+      m => m && typeof m === 'object' && typeof (m as ChatMessage).role === 'string' && typeof (m as ChatMessage).content === 'string'
     )
   );
 }
@@ -87,7 +87,7 @@ export async function onRequest(context: { request: Request }) {
 }
 
 async function handleChat(uid: string, apiKey: string, request: Request) {
-  const body = await request.json().catch(() => ({}) as any);
+  const body: Record<string, unknown> = await request.json().catch(() => ({}));
   if (!isValidMessages(body.messages)) {
     return jsonResponse({ error: 'messages array is required' }, 400);
   }
@@ -125,7 +125,7 @@ async function handleGetRecommendations(uid: string, url: URL) {
 }
 
 async function handleRecommendations(uid: string, apiKey: string, request: Request) {
-  const body = await request.json().catch(() => ({}) as any);
+  const body: Record<string, unknown> = await request.json().catch(() => ({}));
   if (!isValidMessages(body.messages)) {
     return jsonResponse({ error: 'messages array is required' }, 400);
   }

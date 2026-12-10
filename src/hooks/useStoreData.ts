@@ -4,7 +4,7 @@ import { woocommerceService } from '../services/woocommerceService';
 import { databaseService } from '../services/databaseService';
 import { cacheService } from '../services/cacheService';
 import { ShopifyProduct, ShopifyOrder } from '../types/shopify';
-import { useAuth } from '../contexts/AuthContext';
+import { useAuth } from '../contexts/useAuth';
 import { logger } from '../utils/logger';
 import {
   StoreConnectionIssue,
