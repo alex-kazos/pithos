@@ -60,6 +60,14 @@ const ENGINES: Record<
 const inputClass =
   'px-3.5 py-[11px] rounded-[9px] border border-white/[0.09] bg-white/[0.03] text-[13px] font-mono-ibm text-white placeholder-white/30 outline-none focus:border-accent/60';
 
+/**
+ * The input's see-through background doesn't reach a native dropdown's menu,
+ * which would fall back to white behind the white text. Give the options a
+ * solid dark background, and ask for the dark native menu and scrollbar.
+ */
+const selectClass = `${inputClass} [color-scheme:dark]`;
+const optionClass = 'bg-surface-2 text-white';
+
 type ConnectionMode = 'url' | 'fields';
 
 interface DatabaseSetupProps {
@@ -338,10 +346,10 @@ export function DatabaseSetup({
               </Field>
             </div>
             <Field label="SSL">
-              <select value={ssl} onChange={e => setSsl(e.target.value as DatabaseSslMode)} className={inputClass}>
-                <option value="require">Require (encrypted, certificate not verified)</option>
-                <option value="verify-full">Verify (encrypted, certificate must be valid)</option>
-                <option value="disable">Disable (no encryption)</option>
+              <select value={ssl} onChange={e => setSsl(e.target.value as DatabaseSslMode)} className={selectClass}>
+                <option value="require" className={optionClass}>Require (encrypted, certificate not verified)</option>
+                <option value="verify-full" className={optionClass}>Verify (encrypted, certificate must be valid)</option>
+                <option value="disable" className={optionClass}>Disable (no encryption)</option>
               </select>
             </Field>
           </>
