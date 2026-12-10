@@ -2,16 +2,17 @@ import { v4 as uuidv4 } from 'uuid';
 
 type LogLevel = 'info' | 'success' | 'warning' | 'error' | 'debug';
 
+// fileName is optional: many call sites log ad-hoc context without one.
 interface LogContext {
-  fileName: string;
+  fileName?: string;
   processId?: string;
   userId?: string;
   timestamp?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 interface LogDetails {
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 interface LogEntry {
@@ -99,7 +100,7 @@ class Logger {
     }
   }
 
-  private sanitizeData(data: any): any {
+  private sanitizeData(data: unknown): unknown {
     if (data === null || data === undefined) {
       return null;
     }
@@ -121,7 +122,7 @@ class Logger {
     }
 
     if (typeof data === 'object') {
-      const sanitized: { [key: string]: any } = {};
+      const sanitized: { [key: string]: unknown } = {};
       for (const [key, value] of Object.entries(data)) {
         if (value !== undefined) {
           sanitized[key] = this.sanitizeData(value);

@@ -29,10 +29,15 @@ function headersFor(apiKey: string): Record<string, string> {
   };
 }
 
+/** The part of a Chat Completions response the routes read. */
+export interface ChatCompletionResponse {
+  choices: Array<{ message: { role: string; content: string } }>;
+}
+
 /** Raised for a key OpenAI rejects, so callers can ask the user to replace it. */
 export class InvalidOpenAIKeyError extends Error {}
 
-export async function chatCompletion(apiKey: string, params: ChatCompletionParams): Promise<any> {
+export async function chatCompletion(apiKey: string, params: ChatCompletionParams): Promise<ChatCompletionResponse> {
   const response = await fetch(`${baseUrl()}/chat/completions`, {
     method: 'POST',
     headers: headersFor(apiKey),
@@ -40,7 +45,7 @@ export async function chatCompletion(apiKey: string, params: ChatCompletionParam
   });
 
   if (!response.ok) {
-    const errorData = await response.json().catch(() => ({} as any));
+    const errorData: { error?: { message?: string } } = await response.json().catch(() => ({}));
     const message = errorData.error?.message || `OpenAI API error: ${response.status}`;
     if (response.status === 401) throw new InvalidOpenAIKeyError(message);
     throw new Error(message);

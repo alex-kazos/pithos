@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Mail, Lock, User, AlertCircle, Eye, EyeOff } from 'lucide-react';
-import { useAuth } from '../contexts/AuthContext';
+import { useAuth } from '../contexts/useAuth';
 import { GoogleButton } from '../components/auth/GoogleButton';
 import { getConfig } from '../services/api';
 

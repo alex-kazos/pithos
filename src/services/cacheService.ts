@@ -8,6 +8,8 @@ interface CacheData {
   timestamp: number;
 }
 
+type CacheDataType = 'products' | 'orders' | 'customers';
+
 class CacheService {
   private static instance: CacheService;
   private cache: { [key: string]: CacheData } = {};
@@ -25,7 +27,7 @@ class CacheService {
     return CacheService.instance;
   }
 
-  private generateKey(userId: string, dataType: string): string {
+  private generateKey(userId: string, dataType: CacheDataType): string {
     return `${userId}:${dataType}`;
   }
 
@@ -33,7 +35,7 @@ class CacheService {
     return Date.now() - timestamp > this.CACHE_DURATION;
   }
 
-  setData(userId: string, dataType: string, data: ShopifyProduct[] | ShopifyOrder[] | ShopifyCustomer[]): void {
+  setData(userId: string, dataType: CacheDataType, data: ShopifyProduct[] | ShopifyOrder[] | ShopifyCustomer[]): void {
     const key = this.generateKey(userId, dataType);
     this.cache[key] = {
       [dataType]: data,
@@ -48,7 +50,7 @@ class CacheService {
     });
   }
 
-  getData<T>(userId: string, dataType: string): T[] | null {
+  getData<T>(userId: string, dataType: CacheDataType): T[] | null {
     const key = this.generateKey(userId, dataType);
     const cachedData = this.cache[key];
 

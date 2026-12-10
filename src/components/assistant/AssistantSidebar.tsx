@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Brain, History, Loader2, MessageSquarePlus, PanelRightClose, Send, Trash2 } from 'lucide-react';
-import { useAIAssistant } from '../../contexts/AIAssistantContext';
+import { useAIAssistant } from '../../contexts/useAIAssistant';
 
 const SUGGESTED_QUESTIONS = [
   'What are my top-selling products?',

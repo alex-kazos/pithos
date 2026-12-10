@@ -23,7 +23,7 @@ export async function onRequest(context: { request: Request }) {
     return jsonResponse({ error: 'Unauthorized' }, 401);
   }
 
-  const body = await request.json().catch(() => ({} as any));
+  const body: { storeUrl?: unknown; onboarding?: unknown } = await request.json().catch(() => ({}));
   const storeUrl = typeof body.storeUrl === 'string' ? normalizeStoreUrl(body.storeUrl) : null;
   if (!storeUrl) {
     return jsonResponse({ error: 'Enter a valid store URL, e.g. https://your-store.com' }, 400);

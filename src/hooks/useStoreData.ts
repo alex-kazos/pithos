@@ -3,7 +3,7 @@ import { shopifyService } from '../services/shopifyService';
 import { woocommerceService } from '../services/woocommerceService';
 import { cacheService } from '../services/cacheService';
 import { ShopifyProduct, ShopifyOrder } from '../types/shopify';
-import { useAuth } from '../contexts/AuthContext';
+import { useAuth } from '../contexts/useAuth';
 import { logger } from '../utils/logger';
 import {
   StoreConnectionIssue,

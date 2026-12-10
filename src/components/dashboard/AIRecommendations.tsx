@@ -2,7 +2,7 @@ import React, { useEffect, useState, useRef, useMemo } from 'react';
 import { TrendingUp, AlertTriangle, DollarSign, Loader, RefreshCw } from 'lucide-react';
 import { logger } from '../../utils/logger';
 import { generateRecommendations, fetchCachedRecommendations, type Product, type Recommendation } from '../../utils/openai';
-import { useAuth } from '../../contexts/AuthContext';
+import { useAuth } from '../../contexts/useAuth';
 
 interface AIRecommendationsProps {
   products: Product[];

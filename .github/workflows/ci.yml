@@ -73,9 +73,8 @@ jobs:
       - run: docker build -t pithos:ci .
 
   lint:
-    name: Lint (informational - repo has pre-existing debt)
+    name: Lint (blocking)
     runs-on: ubuntu-latest
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -86,9 +85,8 @@ jobs:
       - run: npm run lint
 
   typecheck-app:
-    name: Typecheck frontend (informational - repo has pre-existing debt)
+    name: Typecheck frontend (blocking)
     runs-on: ubuntu-latest
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
